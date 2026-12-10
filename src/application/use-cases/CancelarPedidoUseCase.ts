@@ -6,10 +6,7 @@ import type { MesaRepositoryPort } from "../ports/out/MesaRepositoryPort.js";
 import type { NotificacionPort } from "../ports/out/NotificacionPort.js";
 import type { PedidoRepositoryPort } from "../ports/out/PedidoRepositoryPort.js";
 
-/**
- * Flujo alterno de CU-01: cancela un pedido mientras permanezca en estado ENVIADO,
- * libera la mesa (si ya no tiene otros pedidos abiertos) y notifica a cocina.
- */
+// Cancela un pedido si todavía sigue en ENVIADO, libera la mesa y avisa a cocina.
 export class CancelarPedidoUseCase implements CancelarPedidoPort {
   constructor(
     private readonly pedidos: PedidoRepositoryPort,

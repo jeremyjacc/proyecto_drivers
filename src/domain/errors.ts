@@ -1,10 +1,6 @@
 import type { EstadoPedido, PlatoBloqueado } from "./pedido.js";
 
-/**
- * Error base de reglas de negocio del dominio.
- * No conoce HTTP ni detalles de transporte: el adaptador de entrada decide
- * cómo representarlo ante el cliente.
- */
+// Error base del dominio. No sabe nada de HTTP; el controlador decide qué status devolver.
 export class DomainError extends Error {
   constructor(
     public readonly code: string,
@@ -16,7 +12,7 @@ export class DomainError extends Error {
   }
 }
 
-/** R-01: Uno o más platos del pedido no tienen ingredientes disponibles suficientes. */
+// Se lanza cuando no alcanzan los ingredientes para uno o más platos (regla R-01).
 export class StockInsuficienteError extends DomainError {
   constructor(public readonly platosBloqueados: PlatoBloqueado[]) {
     super(

@@ -1,6 +1,6 @@
 import type { Pedido } from "../../../domain/pedido.js";
 
-/** Datos externos recibidos para registrar un pedido; aún no están validados. */
+// Lo que llega desde afuera (por ejemplo el body de Express) antes de validarlo.
 export interface RegistrarPedidoInput {
   tipo: unknown;
   mesaId: unknown;

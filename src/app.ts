@@ -23,7 +23,7 @@ export function createApp(datosIniciales?: DatosInicialesRestaurante): Express {
   app.use("/api/pedidos", createPedidoRoutes(pedidoController));
   app.use("/api", createCatalogoRoutes(catalogoController));
 
-  // Manejo de JSON malformado en el cuerpo de la petición
+  // Si llega un JSON roto en el body, devolvemos 400 en vez de 500.
   app.use((error: unknown, _request: Request, response: Response, next: NextFunction) => {
     if ((error as { type?: string } | null)?.type === "entity.parse.failed") {
       response.status(400).json({

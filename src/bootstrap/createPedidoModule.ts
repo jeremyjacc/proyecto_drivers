@@ -23,17 +23,14 @@ export interface PedidoModuleControllers {
   catalogoController: CatalogoController;
 }
 
-/**
- * Raíz de composición (Bootstrap) del primer flujo (CU-01 Registrar Pedido).
- * Único punto donde se instancian los adaptadores concretos y se conectan
- * con los casos de uso y los controladores HTTP mediante inversión de dependencias.
- */
+// Conecta los repositorios en memoria, los casos de uso y los controladores HTTP.
+// Es el único archivo que sabe qué implementaciones concretas estamos usando.
 export function createPedidoModule(
   datosIniciales?: DatosInicialesRestaurante,
 ): PedidoModuleControllers {
   const store = new InMemoryRestauranteStore(datosIniciales);
 
-  // Adaptadores de salida (driven adapters)
+  // Repositorios y utilidades (adaptadores de salida)
   const pedidoRepository = new InMemoryPedidoRepository(store);
   const mesaRepository = new InMemoryMesaRepository(store);
   const platoRepository = new InMemoryPlatoRepository(store);
@@ -41,7 +38,7 @@ export function createPedidoModule(
   const notificacionAdapter = new InMemoryNotificacionAdapter(store);
   const idGenerator = new CryptoPedidoIdGenerator();
 
-  // Casos de uso (núcleo de aplicación)
+  // Casos de uso del flujo CU-01
   const registrarPedido = new RegistrarPedidoUseCase(
     pedidoRepository,
     mesaRepository,
@@ -64,7 +61,7 @@ export function createPedidoModule(
     notificacionAdapter,
   );
 
-  // Adaptadores de entrada (driving adapters)
+  // Controladores HTTP (adaptadores de entrada)
   const pedidoController = new PedidoController(
     registrarPedido,
     listarPedidos,

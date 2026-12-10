@@ -43,13 +43,13 @@ export class InMemoryInventarioRepository implements InventarioRepositoryPort {
   ): Promise<RequerimientoIngrediente[]> {
     const comprometido = this.calcularComprometido(excluirPedidoId);
 
-    // Agrupa cantidades solicitadas por platoId (maneja múltiples líneas del mismo plato)
+    // Si el mesero manda el mismo plato en dos líneas, sumamos sus cantidades.
     const cantidadPorPlato = new Map<number, number>();
     for (const item of items) {
       cantidadPorPlato.set(item.platoId, (cantidadPorPlato.get(item.platoId) ?? 0) + item.cantidad);
     }
 
-    // Calcula el total requerido por ingrediente sumando todos los platos del pedido
+    // Sumamos cuánto se necesita de cada ingrediente entre todos los platos del pedido.
     const totalPorIngrediente = new Map<number, number>();
     for (const [platoId, cantidad] of cantidadPorPlato.entries()) {
       const plato = this.store.platos.get(platoId);

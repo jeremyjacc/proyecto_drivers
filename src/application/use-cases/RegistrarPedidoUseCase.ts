@@ -36,11 +36,7 @@ interface DatosPedidoValidados {
   items: ItemValidado[];
 }
 
-/**
- * CU-01: Registrar pedido (Drivers F-01, F-02; Regla R-01).
- * Valida la entrada, verifica existencias según receta incluyendo stock comprometido,
- * rechaza y notifica al salón si no alcanza, o registra el pedido y notifica a cocina.
- */
+// Caso de uso CU-01: valida los datos, revisa el stock por receta y registra el pedido.
 export class RegistrarPedidoUseCase implements RegistrarPedidoPort {
   constructor(
     private readonly pedidos: PedidoRepositoryPort,
@@ -65,7 +61,7 @@ export class RegistrarPedidoUseCase implements RegistrarPedidoPort {
 
     const itemsValorados = await this.validarYValorarPlatos(datos.items);
 
-    // R-01: validar existencias por receta contemplando lo comprometido por pedidos abiertos
+    // Revisamos si los ingredientes alcanzan contando lo que ya tienen reservado otros pedidos abiertos.
     const requerimientos = await this.inventario.calcularRequerimientos(
       itemsValorados.map((item) => ({ platoId: item.platoId, cantidad: item.cantidad })),
     );

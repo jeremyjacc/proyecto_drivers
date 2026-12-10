@@ -136,23 +136,20 @@ export interface PlatoBloqueado {
   faltantes: FaltanteIngrediente[];
 }
 
-/** Redondea montos monetarios a 2 decimales de forma segura. */
+// Redondeo simple a 2 decimales para evitar decimales raros con dinero.
 export function redondear(valor: number, decimales = 2): number {
   const factor = 10 ** decimales;
   return Math.round((valor + Number.EPSILON) * factor) / factor;
 }
 
-/** Calcula el total de un pedido a partir de sus ítems valorados. */
+// Suma el precio por cantidad de cada ítem del pedido.
 export function calcularTotalPedido(
   items: ReadonlyArray<{ precioUnitario: number; cantidad: number }>,
 ): number {
   return redondear(items.reduce((acc, item) => acc + item.precioUnitario * item.cantidad, 0));
 }
 
-/**
- * R-01: Un plato queda bloqueado cuando alguno de sus ingredientes base no alcanza
- * para cubrir el total requerido por TODO el pedido (considerando stock ya comprometido).
- */
+// Regla R-01: si falta aunque sea un ingrediente para cubrir todo el pedido, bloqueamos el plato.
 export function evaluarStockPorReceta(
   requerimientos: readonly RequerimientoIngrediente[],
 ): PlatoBloqueado[] {
@@ -181,7 +178,7 @@ export function evaluarStockPorReceta(
   return [...bloqueados.values()];
 }
 
-/** Calcula cuántas porciones de un plato se pueden preparar con el stock disponible actual. */
+// Calcula cuántos platos se pueden preparar todavía según el ingrediente que menos alcance.
 export function calcularPorcionesDisponibles(
   plato: Plato,
   disponiblePorIngrediente: ReadonlyMap<number, number>,
@@ -202,9 +199,7 @@ export function calcularPorcionesDisponibles(
   return Number.isFinite(minimo) ? Math.max(minimo, 0) : 0;
 }
 
-/**
- * Construye un pedido válido para el flujo CU-01 garantizando las invariantes del dominio.
- */
+// Arma el pedido validando las reglas básicas (mesa o domicilio, cantidades y total).
 export function construirPedido(
   id: string,
   datos: DatosConstruccionPedido,
@@ -254,10 +249,7 @@ export function construirPedido(
   };
 }
 
-/**
- * Regla de negocio de CU-01 (flujo alterno): un pedido solo puede cancelarse
- * antes de iniciar su preparación (estado ENVIADO).
- */
+// Solo se puede cancelar un pedido si cocina todavía no empezó a prepararlo.
 export function cancelarPedido(pedido: Pedido, fecha: Date = new Date()): Pedido {
   if (pedido.estado !== "ENVIADO") {
     throw new EstadoPedidoInvalidoError(pedido.estado, "cancelar");

@@ -17,11 +17,8 @@ export interface DatosInicialesRestaurante {
   platos: Plato[];
 }
 
-/**
- * Almacén en memoria compartido entre los adaptadores de salida `memory/`.
- * Mantiene el estado coherente de mesas, inventario, platos, pedidos y notificaciones
- * sin acoplar el dominio ni la aplicación a ninguna tecnología de persistencia.
- */
+// Almacenamiento en memoria compartido entre los repositorios de prueba.
+// Así podemos correr el proyecto rápido sin configurar base de datos todavía.
 export class InMemoryRestauranteStore {
   readonly mesas = new Map<number, Mesa>();
   readonly ingredientes = new Map<number, Ingrediente>();
@@ -48,7 +45,7 @@ export class InMemoryRestauranteStore {
   }
 }
 
-/** Datos de demostración precargados para ejecutar y probar CU-01 de inmediato. */
+// Datos iniciales de ejemplo (3 mesas, 4 ingredientes y 2 platos) para probar el flujo al instante.
 export function crearDatosDemoRestaurante(): DatosInicialesRestaurante {
   const carne: Ingrediente = { id: 1, nombre: "Carne de res", unidad: "g" };
   const pan: Ingrediente = { id: 2, nombre: "Pan de hamburguesa", unidad: "u" };

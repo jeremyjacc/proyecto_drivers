@@ -33,6 +33,7 @@ function extractRegistrarInput(body: unknown): RegistrarPedidoInput {
   };
 }
 
+// Traduce los errores del dominio y aplicación a códigos HTTP para el cliente.
 function sendError(error: unknown, response: Response): void {
   if (error instanceof InvalidPedidoInputError) {
     response.status(400).json({ error: { codigo: error.code, mensaje: error.message } });
