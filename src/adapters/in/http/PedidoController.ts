@@ -7,7 +7,7 @@ import {
   PlatoNoDisponibleError,
   PlatoNoEncontradoError,
   StockInsuficienteError,
-} from "../../../domain/errors.js";
+} from "../../../domain/pedido.js";
 import { InvalidPedidoInputError } from "../../../application/errors/InvalidPedidoInputError.js";
 import type { CancelarPedidoPort } from "../../../application/ports/in/CancelarPedidoPort.js";
 import type { ListarPedidosPort } from "../../../application/ports/in/ListarPedidosPort.js";

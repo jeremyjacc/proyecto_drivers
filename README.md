@@ -20,8 +20,7 @@ Implementación del primer flujo del sistema **Restosistem** (**CU-01: Registrar
 ```text
 src/
 ├── domain/                                    # Núcleo puro (sin dependencias externas ni frameworks)
-│   ├── errors.ts                              # Errores de negocio del dominio
-│   └── pedido.ts                              # Entidades, invariantes y reglas puras (R-01, totales, cancelación)
+│   └── pedido.ts                              # Entidades, errores y reglas puras del dominio (R-01, totales, cancelación)
 ├── application/                               # Casos de uso y contratos (puertos)
 │   ├── errors/
 │   │   └── InvalidPedidoInputError.ts         # Error de validación de entrada de aplicación

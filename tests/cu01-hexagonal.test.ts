@@ -9,7 +9,7 @@ import { InMemoryPedidoRepository } from "../src/adapters/out/memory/InMemoryPed
 import { InMemoryPlatoRepository } from "../src/adapters/out/memory/InMemoryPlatoRepository.js";
 import { InMemoryRestauranteStore } from "../src/adapters/out/memory/InMemoryRestauranteStore.js";
 import { RegistrarPedidoUseCase } from "../src/application/use-cases/RegistrarPedidoUseCase.js";
-import { StockInsuficienteError } from "../src/domain/errors.js";
+import { StockInsuficienteError } from "../src/domain/pedido.js";
 
 function crearDatosPrueba(): DatosInicialesRestaurante {
   const carne = { id: 1, nombre: "Carne", unidad: "g" };

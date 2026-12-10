@@ -1,5 +1,4 @@
-import { PedidoNoEncontradoError } from "../../domain/errors.js";
-import { cancelarPedido, type Pedido } from "../../domain/pedido.js";
+import { PedidoNoEncontradoError, cancelarPedido, type Pedido } from "../../domain/pedido.js";
 import { InvalidPedidoInputError } from "../errors/InvalidPedidoInputError.js";
 import type { CancelarPedidoPort } from "../ports/in/CancelarPedidoPort.js";
 import type { MesaRepositoryPort } from "../ports/out/MesaRepositoryPort.js";

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { EstadoPedidoInvalidoError, InvariantePedidoError } from "../src/domain/errors.js";
 import {
+  EstadoPedidoInvalidoError,
+  InvariantePedidoError,
   calcularPorcionesDisponibles,
   calcularTotalPedido,
   cancelarPedido,
