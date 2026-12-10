@@ -1,29 +1,68 @@
-/**
- * Errores de negocio. No conocen HTTP: la capa de presentación decide
- * qué código de estado corresponde a cada `tipo`.
- */
-export type TipoError = "validacion" | "no_encontrado" | "conflicto" | "pago_denegado";
+import type { EstadoPedido, PlatoBloqueado } from "./pedido.js";
 
-export class AppError extends Error {
+/**
+ * Error base de reglas de negocio del dominio.
+ * No conoce HTTP ni detalles de transporte: el adaptador de entrada decide
+ * cómo representarlo ante el cliente.
+ */
+export class DomainError extends Error {
   constructor(
-    public readonly tipo: TipoError,
-    public readonly codigo: string,
-    mensaje: string,
-    public readonly detalles?: unknown,
+    public readonly code: string,
+    message: string,
+    public readonly details?: unknown,
   ) {
-    super(mensaje);
-    this.name = "AppError";
+    super(message);
+    this.name = new.target.name;
   }
 }
 
-export const validacion = (codigo: string, mensaje: string, detalles?: unknown) =>
-  new AppError("validacion", codigo, mensaje, detalles);
+/** R-01: Uno o más platos del pedido no tienen ingredientes disponibles suficientes. */
+export class StockInsuficienteError extends DomainError {
+  constructor(public readonly platosBloqueados: PlatoBloqueado[]) {
+    super(
+      "STOCK_INSUFICIENTE",
+      "No hay existencias suficientes para algunos platillos; el pedido fue rechazado.",
+      { platosBloqueados },
+    );
+  }
+}
 
-export const noEncontrado = (codigo: string, mensaje: string, detalles?: unknown) =>
-  new AppError("no_encontrado", codigo, mensaje, detalles);
+export class MesaNoEncontradaError extends DomainError {
+  constructor(mesaId: number) {
+    super("MESA_NO_ENCONTRADA", `No existe la mesa ${mesaId}.`, { mesaId });
+  }
+}
 
-export const conflicto = (codigo: string, mensaje: string, detalles?: unknown) =>
-  new AppError("conflicto", codigo, mensaje, detalles);
+export class PlatoNoEncontradoError extends DomainError {
+  constructor(platosInexistentes: number[]) {
+    super("PLATO_NO_ENCONTRADO", "Hay platos inexistentes en el pedido.", { platosInexistentes });
+  }
+}
 
-export const pagoDenegado = (mensaje: string, detalles?: unknown) =>
-  new AppError("pago_denegado", "PAGO_DENEGADO", mensaje, detalles);
+export class PlatoNoDisponibleError extends DomainError {
+  constructor(code: "PLATO_INACTIVO" | "PLATO_SIN_RECETA", message: string, platos: number[]) {
+    super(code, message, { platos });
+  }
+}
+
+export class PedidoNoEncontradoError extends DomainError {
+  constructor(pedidoId: string) {
+    super("PEDIDO_NO_ENCONTRADO", `No existe el pedido ${pedidoId}.`, { pedidoId });
+  }
+}
+
+export class EstadoPedidoInvalidoError extends DomainError {
+  constructor(estadoActual: EstadoPedido, accion: string) {
+    super(
+      "ESTADO_PEDIDO_INVALIDO",
+      `El pedido ya está ${estadoActual}; solo se puede ${accion} mientras está en estado ENVIADO.`,
+      { estadoActual, estadoPermitido: "ENVIADO" },
+    );
+  }
+}
+
+export class InvariantePedidoError extends DomainError {
+  constructor(message: string) {
+    super("INVARIANTE_PEDIDO_INVALIDA", message);
+  }
+}
