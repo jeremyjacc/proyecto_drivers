@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 
 $dotCmd = Get-Command dot -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
 if (-not $dotCmd) {
