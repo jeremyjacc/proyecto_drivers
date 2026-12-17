@@ -1,0 +1,25 @@
+digraph Contenedores {
+  graph [bgcolor="#f6f8fc", fontname="Arial", fontsize=18, fontcolor="#17324d", labelloc=t, pad="0.35", nodesep=0.55, ranksep=0.85, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#e1effa", color="#35678c", fontname="Arial", fontsize=12, fontcolor="#142d45", margin="0.22,0.14", penwidth=1.4];
+  edge [fontname="Arial", fontsize=10, color="#49647a", fontcolor="#29475f", arrowsize=0.8];
+  rankdir=LR;
+  label="C4 · Nivel 2: Contenedores\nRestosistem — Operación autónoma en red local LAN (R-02 / QA-02)";
+
+  personal [label="Mesero, Cocina y Caja\nPersonas · Estaciones LAN", fillcolor="#173f67", fontcolor="white"];
+  repartidor [label="Repartidor\nPersona · Móvil en LAN (R-03)", fillcolor="#173f67", fontcolor="white"];
+
+  subgraph cluster_sistema {
+    label="Sistema Restosistem (Red local LAN · 0 dependencias externas)";
+    color="#6491ae";
+    style=rounded;
+
+    web [label="Interfaz Web Operativa\nContenedor · HTML, CSS y JS estático (public/)\nVistas por rol, polling Cocina (1.5 s)\ny vista Repartidor ligera (QA-01, QA-02, QA-05)"];
+    api [label="API Restosistem\nContenedor · Node.js 20, TypeScript y Express 5\nMonolito en capas + contrato OpenAPI (/openapi.yaml)\nValidación Zod y reglas de negocio (CU-01..CU-04)", fillcolor="#147c83", fontcolor="white"];
+    db [label="Base de datos PostgreSQL\nContenedor · PostgreSQL 16/18\nPedidos, recetas, inventario, pagos, entregas\nCHECK >= 0 y UNIQUE parcial (QA-04)", shape=cylinder, fillcolor="#ffebce", color="#b46a18"];
+  }
+
+  personal -> web [label="Usa vistas de salón,\ncocina, caja y catálogo\nHTTP"];
+  repartidor -> web [label="Usa vista móvil\nRepartidor\nHTTP"];
+  web -> api [label="Consume /api/*\nHTTP / JSON relativo"];
+  api -> db [label="SQL explícito, FOR UPDATE\ny transacciones ACID\npg / TCP 5432"];
+}

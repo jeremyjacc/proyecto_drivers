@@ -1,0 +1,47 @@
+digraph Componentes {
+  graph [bgcolor="#f6f8fc", fontname="Arial", fontsize=18, fontcolor="#17324d", labelloc=t, pad="0.35", nodesep=0.48, ranksep=0.82, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#e1effa", color="#35678c", fontname="Arial", fontsize=12, fontcolor="#142d45", margin="0.20,0.13", penwidth=1.4];
+  edge [fontname="Arial", fontsize=10, color="#49647a", fontcolor="#29475f", arrowsize=0.8];
+  rankdir=LR;
+  label="C4 · Nivel 3: Componentes de la API Restosistem\nColaboración entre capas y módulos de negocio (src/)";
+
+  cliente [label="Interfaz Web / Cliente HTTP\npublic/app.js o cliente REST", fillcolor="#173f67", fontcolor="white"];
+  db [label="PostgreSQL\nBase de datos local", shape=cylinder, fillcolor="#ffebce", color="#b46a18"];
+
+  subgraph cluster_api {
+    label="Contenedor: API Restosistem (Node.js + Express + TypeScript)";
+    color="#6491ae";
+    style=rounded;
+
+    presentacion [label="Capa de Presentación\nsrc/presentation\nRutas /api, Controladores,\nvalidación Zod y mapeo de errores"];
+
+    catalogo [label="CatalogoService\nMesas, ingredientes,\nplatos, recetas e inventario"];
+    pedidos [label="PedidosService (CU-01)\nRegistro, stock comprometido,\nmodificación y cancelación"];
+    preparacion [label="PreparacionService (CU-02)\nTablero de cocina,\ntransiciones y avisos"];
+    cobro [label="CobroService (CU-03)\nCálculo de total, pago,\ndescuento por receta y cierre", fillcolor="#147c83", fontcolor="white"];
+    entregas [label="EntregasService (CU-04)\nAsignación y seguimiento\nde envíos a domicilio"];
+
+    dominio [label="Dominio puro (src/domain)\nEntidades, errores de negocio,\nmáquinas de estado, evaluarStock y evaluarPago", fillcolor="#ffebce", color="#b46a18"];
+    persistencia [label="Persistencia (src/persistence)\nPgUnidadDeTrabajo (transacciones ACID)\ny 8 repositorios SQL explícitos"];
+
+    presentacion -> catalogo [label="Catálogo y stock"];
+    presentacion -> pedidos [label="Pedidos"];
+    presentacion -> preparacion [label="Cocina y avisos"];
+    presentacion -> cobro [label="Total y pagos"];
+    presentacion -> entregas [label="Domicilios"];
+
+    pedidos -> dominio [label="Valida stock/estados", style=dashed];
+    preparacion -> dominio [label="Valida transiciones", style=dashed];
+    cobro -> dominio [label="Evalúa pago", style=dashed];
+    entregas -> dominio [label="Valida entrega", style=dashed];
+
+    catalogo -> persistencia [label="UnidadDeTrabajo"];
+    pedidos -> persistencia [label="Transacción + FOR UPDATE"];
+    preparacion -> persistencia [label="Transacción"];
+    cobro -> persistencia [label="Transacción ACID (QA-04)"];
+    entregas -> persistencia [label="Transacción"];
+  }
+
+  cliente -> presentacion [label="HTTP / JSON\n/api/*"];
+  persistencia -> db [label="SQL / pg"];
+}

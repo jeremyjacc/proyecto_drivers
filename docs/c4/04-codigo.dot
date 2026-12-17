@@ -1,0 +1,38 @@
+digraph Codigo {
+  graph [bgcolor="#f6f8fc", fontname="Arial", fontsize=18, fontcolor="#17324d", labelloc=t, pad="0.35", nodesep=0.45, ranksep=0.80, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#e1effa", color="#35678c", fontname="Arial", fontsize=11, fontcolor="#142d45", margin="0.20,0.13", penwidth=1.4];
+  edge [fontname="Arial", fontsize=10, color="#49647a", fontcolor="#29475f", arrowsize=0.8];
+  rankdir=LR;
+  label="C4 · Nivel 4: Código del flujo Cobro e Inventario (CU-03 / QA-04)\nClases, funciones puras y dependencias reales en src/";
+
+  subgraph cluster_cobro {
+    label="Flujo CU-03 Cobro y descuento por receta (src/)";
+    color="#6491ae";
+    style=rounded;
+
+    app [label="crearApp\nsrc/app.ts\nRaíz de composición"];
+    schemas [label="cobrarBody · idParam\nsrc/presentation/schemas.ts\nValidación Zod", fillcolor="#ffebce", color="#b46a18"];
+    ctrl [label="CobroController\nsrc/presentation/controllers/cobro.controller.ts\ntotal() · cobrar() · pagos()"];
+    svc [label="CobroService\nsrc/application/cobro.service.ts\ntotalDelPedido() · cobrar() · pagosDelPedido()", fillcolor="#147c83", fontcolor="white"];
+    reglas [label="evaluarPago() · redondear()\nsrc/domain/reglas.ts\nReglas puras de pago", fillcolor="#ffebce", color="#b46a18"];
+    errores [label="conflicto() · noEncontrado()\npagoDenegado()\nsrc/domain/errors.ts", fillcolor="#ffebce", color="#b46a18"];
+    uow [label="UnidadDeTrabajo · PgUnidadDeTrabajo\nsrc/persistence/unit-of-work.ts\ntransaccion() · lectura"];
+
+    repo_ped [label="PedidoRepository\npedido.repository.ts\nobtenerBloqueando() · marcarPagado()"];
+    repo_inv [label="InventarioRepository\ninventario.repository.ts\nconsumoDePedido() · descontar()"];
+    repo_pag [label="PagoRepository\npago.repository.ts\nregistrar() · listarPorPedido()"];
+    repo_mes [label="MesaRepository\nmesa.repository.ts\nliberarSiSinPedidosAbiertos()"];
+
+    app -> ctrl [label="inyecta CobroService", style=dashed];
+    app -> svc [label="inyecta PgUnidadDeTrabajo", style=dashed];
+    ctrl -> schemas [label="valida entrada"];
+    ctrl -> svc [label="invoca CU-03"];
+    svc -> reglas [label="importa evaluarPago"];
+    svc -> errores [label="lanza errores de dominio"];
+    svc -> uow [label="usa contrato UnidadDeTrabajo", style=dashed];
+    uow -> repo_ped [label="compone"];
+    uow -> repo_inv [label="compone"];
+    uow -> repo_pag [label="compone"];
+    uow -> repo_mes [label="compone"];
+  }
+}
